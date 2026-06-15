@@ -1,6 +1,8 @@
 name: ci
 
-on: push
+on:
+  push:
+  pull_request:
 
 jobs:
   ci:
@@ -33,3 +35,14 @@ jobs:
 
       - name: Typecheck
         run: pnpm run typecheck
+
+      - name: Unit and component tests
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+        env:
+          SUPABASE_URL: https://placeholder.supabase.co
+          SUPABASE_KEY: placeholder-key
+          NUXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NUXT_PUBLIC_SUPABASE_KEY: placeholder-key
