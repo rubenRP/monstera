@@ -7,8 +7,9 @@ const bodySchema = z.object({ taskIds: z.array(z.string().uuid()).min(1).max(50)
 
 /**
  * "Tomorrow" action of the daily notification. Called from the service worker, which has
- * no access token, so auth comes from the Clerk `__session` cookie. That cookie is short-lived:
- * if it has expired the request fails and the service worker opens the app instead.
+ * no access token, so auth comes from a cookie: Clerk's `__session`, or the access token cookie
+ * kept by the Supabase Auth plugin. Both are short-lived: if the cookie has expired the request
+ * fails and the service worker opens the app instead.
  */
 export default defineEventHandler(async (event) => {
   const user = await requireAuthUser(event)

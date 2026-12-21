@@ -1,8 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from 'node:url'
+import { resolveAuthProvider } from './shared/utils/auth/provider'
 
 // Login provider, fixed at build time: each one is a layer in auth/<provider>.
-const authProvider = 'clerk'
+const authProvider = resolveAuthProvider(process.env)
 
 export default defineNuxtConfig({
   extends: [`./auth/${authProvider}`],
