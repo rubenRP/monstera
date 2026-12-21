@@ -32,3 +32,5 @@ logs
 
 # clerk configuration (can include secrets)
 /.clerk/
+.vercel
+.claude/
