@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { CareTask, CareTaskType } from '#shared/types/database'
+import { groupTasksBySite, tasksHaveSites } from '#shared/utils/care/groupTasksBySite'
 
 const props = defineProps<{
   tasks: CareTask[]
@@ -37,13 +38,16 @@ const POSTPONE_DAYS = [1, 2, 3] as const
 const checking = ref<Set<string>>(new Set())
 const completedOpen = ref(false)
 
+/** Today: by site (room) when plants have one, otherwise by task type. Upcoming: by day. */
+type GroupMode = 'site' | 'type' | 'day'
+
 interface TaskGroup {
   key: string
   title: string
   icon: string
   tasks: CareTask[]
-  /** Only same-type groups of water/fertilize can be completed in one go. */
-  bulkType: CareTaskType | null
+  /** Day groups are only a preview; site and type groups can be completed in one go. */
+  bulk: boolean
 }
 
 function dayKey(iso: string) {
@@ -58,18 +62,33 @@ function dayTitle(task: CareTask) {
   return new Date(task.due_at).toLocaleDateString(dateLocale.value, { weekday: 'long', day: 'numeric', month: 'short' })
 }
 
+const groupMode = computed<GroupMode>(() => {
+  if (props.showUpcoming) return 'day'
+  return tasksHaveSites(props.tasks) ? 'site' : 'type'
+})
+
 const groups = computed<TaskGroup[]>(() => {
-  if (props.showUpcoming) {
+  if (groupMode.value === 'day') {
     const byDay = new Map<string, TaskGroup>()
     for (const task of props.tasks) {
       // Overdue tasks are shown with today's tasks
       const key = overdueDays(task.due_at) >= 0 ? 'today' : dayKey(task.due_at)
       if (!byDay.has(key)) {
-        byDay.set(key, { key, title: dayTitle(task), icon: 'i-lucide-calendar', tasks: [], bulkType: null })
+        byDay.set(key, { key, title: dayTitle(task), icon: 'i-lucide-calendar', tasks: [], bulk: false })
       }
       byDay.get(key)!.tasks.push(task)
     }
     return [...byDay.values()]
+  }
+
+  if (groupMode.value === 'site') {
+    return groupTasksBySite(props.tasks).map(group => ({
+      key: `site-${group.siteId ?? 'none'}`,
+      title: group.siteName ?? t('plants.noSiteGroup'),
+      icon: 'i-lucide-map-pin',
+      tasks: group.tasks,
+      bulk: true
+    }))
   }
 
   return TYPE_ORDER
@@ -78,10 +97,29 @@ const groups = computed<TaskGroup[]>(() => {
       title: taskLabel(type),
       icon: taskIcon(type),
       tasks: props.tasks.filter(task => task.type === type),
-      bulkType: type === 'check_in' ? null : type
+      bulk: type !== 'check_in'
     }))
     .filter(group => group.tasks.length > 0)
 })
+
+/** Check-ins open a form, so they are never part of a bulk completion. */
+function bulkTasks(group: TaskGroup) {
+  return group.bulk ? group.tasks.filter(task => task.type !== 'check_in') : []
+}
+
+function bulkLabel(group: TaskGroup) {
+  return bulkTasks(group).every(task => task.type === 'water') ? t('home.waterAll') : t('home.completeAll')
+}
+
+/** Second line of a row: the task type (unless the group already says it) and a useful detail. */
+function taskDetail(task: CareTask) {
+  const parts: string[] = []
+  if (groupMode.value !== 'type') parts.push(taskLabel(task.type))
+  if (task.type === 'water') parts.push(lastWateredLabel(task.plant?.last_watered_at))
+  else if (fertilizeWithWater(task, props.contextTasks)) parts.push(t('care.fertilizeWithWater'))
+  else if (groupMode.value !== 'site' && task.plant?.site?.name) parts.push(task.plant.site.name)
+  return parts.join(' · ')
+}
 
 function daysSinceWatered(iso: string) {
   const then = new Date(iso)
@@ -134,7 +172,7 @@ function onCheck(task: CareTask) {
 
 function onCheckGroup(group: TaskGroup) {
   if (import.meta.client && 'vibrate' in navigator) navigator.vibrate([12, 40, 12])
-  emit('doneGroup', group.tasks.filter(task => task.type !== 'check_in'))
+  emit('doneGroup', bulkTasks(group))
 }
 
 function checkLabel(task: CareTask) {
@@ -145,52 +183,45 @@ function checkLabel(task: CareTask) {
 <template>
   <div
     v-if="!loading && tasks.length"
-    class="space-y-6"
+    class="space-y-7"
   >
     <section
       v-for="group in groups"
       :key="group.key"
       :aria-labelledby="`task-group-${group.key}`"
     >
-      <header class="mb-2 flex items-center gap-2">
-        <UIcon
-          :name="group.icon"
-          class="size-4 text-primary"
-        />
+      <header class="flex items-end justify-between gap-3 border-b-[1.5px] border-inverted/80 pb-1.5">
         <h2
           :id="`task-group-${group.key}`"
-          class="text-sm font-semibold text-highlighted first-letter:uppercase"
+          class="eyebrow flex min-w-0 items-center gap-1.5 text-highlighted"
         >
-          {{ group.title }}
+          <UIcon
+            :name="group.icon"
+            class="size-3.5 shrink-0 text-primary"
+          />
+          <span class="truncate">{{ group.title }}</span>
+          <span class="text-primary tabular-nums">{{ group.tasks.length }}</span>
         </h2>
-        <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums">
-          {{ group.tasks.length }}
-        </span>
-        <UButton
-          v-if="group.bulkType && group.tasks.length > 1"
-          class="ml-auto"
-          size="xs"
-          variant="soft"
-          icon="i-lucide-check-check"
+        <button
+          v-if="bulkTasks(group).length > 1"
+          type="button"
+          class="shrink-0 rounded text-sm font-semibold text-primary underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           @click="onCheckGroup(group)"
         >
-          {{ t('home.completeAll') }}
-        </UButton>
+          {{ bulkLabel(group) }}
+        </button>
       </header>
 
       <TransitionGroup
         tag="ul"
         name="task"
-        class="relative space-y-2"
+        class="relative"
       >
         <li
           v-for="task in group.tasks"
           :key="task.id"
-          class="flex items-center gap-3 rounded-2xl border border-default bg-elevated/50 p-2.5 pr-2 shadow-xs transition-colors"
-          :class="[
-            overdueDays(task.due_at) > 0 ? 'border-l-4 border-l-warning' : '',
-            checking.has(task.id) ? 'bg-success/10 border-success/30' : ''
-          ]"
+          class="flex items-center gap-3 border-b border-default py-2.5 transition-colors"
+          :class="checking.has(task.id) ? 'bg-success/8' : ''"
         >
           <NuxtLink
             :to="`/plants/${task.plant_id}`"
@@ -198,29 +229,24 @@ function checkLabel(task: CareTask) {
           >
             <PlantsPlantAvatar
               :name="task.plant?.name ?? '?'"
+              :species="task.plant?.species"
               :photo-src="photoFor(task.plant?.photo_path)"
             />
             <div class="min-w-0 flex-1">
-              <p class="truncate font-medium text-highlighted">
+              <p class="truncate font-serif text-[1.0625rem] leading-snug text-highlighted">
                 {{ task.plant?.name }}
               </p>
-              <p class="truncate text-xs text-muted">
-                <template v-if="showUpcoming">
-                  {{ taskLabel(task.type) }} ·
-                </template>
-                <template v-if="task.type === 'water'">
-                  {{ lastWateredLabel(task.plant?.last_watered_at) }}
-                </template>
-                <template v-else-if="fertilizeWithWater(task, contextTasks)">
-                  {{ t('care.fertilizeWithWater') }}
-                </template>
-                <template v-else-if="task.plant?.site?.name">
-                  {{ task.plant.site.name }}
-                </template>
+              <p class="flex min-w-0 items-center gap-1 text-xs text-muted">
+                <UIcon
+                  v-if="groupMode !== 'type'"
+                  :name="taskIcon(task.type)"
+                  class="size-3.5 shrink-0 text-primary"
+                />
+                <span class="truncate">{{ taskDetail(task) }}</span>
               </p>
               <p
                 v-if="overdueDays(task.due_at) > 0"
-                class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-warning"
+                class="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-warning"
               >
                 <UIcon
                   name="i-lucide-alarm-clock"
@@ -252,10 +278,10 @@ function checkLabel(task: CareTask) {
 
           <button
             type="button"
-            class="task-check flex size-11 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+            class="task-check flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
             :class="checking.has(task.id)
               ? 'is-checking border-success bg-success text-inverted'
-              : 'border-primary/50 text-primary/70 hover:border-primary hover:bg-primary/10 hover:text-primary'"
+              : 'border-primary/60 text-primary hover:border-primary hover:bg-primary/10'"
             :aria-label="checkLabel(task)"
             :disabled="acting === task.id"
             @click="onCheck(task)"
@@ -269,7 +295,6 @@ function checkLabel(task: CareTask) {
       </TransitionGroup>
     </section>
   </div>
-
   <section
     v-if="!loading && !showUpcoming && completed.length"
     class="mt-6"
@@ -298,6 +323,7 @@ function checkLabel(task: CareTask) {
             <PlantsPlantAvatar
               size="sm"
               :name="task.plant?.name ?? '?'"
+              :species="task.plant?.species"
               :photo-src="photoFor(task.plant?.photo_path)"
               :class="task.status === 'done' ? '' : 'opacity-60'"
             />

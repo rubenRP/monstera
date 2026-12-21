@@ -35,29 +35,28 @@ const tiles = computed(() => {
 <template>
   <section
     v-if="stats && stats.completed >= MIN_COMPLETED"
-    class="rounded-2xl border border-default bg-elevated/50 p-4"
     :aria-labelledby="'care-stats-title'"
   >
     <h2
       id="care-stats-title"
-      class="mb-3 text-sm font-semibold text-highlighted"
+      class="eyebrow border-b-[1.5px] border-inverted/80 pb-1.5 text-highlighted"
     >
       {{ t('stats.title', { days: STATS_WINDOW_DAYS }) }}
     </h2>
-    <dl class="grid grid-cols-3 gap-2">
+    <dl class="grid grid-cols-3 divide-x divide-default border-b border-default">
       <div
         v-for="tile in tiles"
         :key="tile.key"
-        class="rounded-xl bg-default/60 p-3 text-center ring-1 ring-inset ring-default"
+        class="px-2 py-3 text-center"
       >
-        <dt class="flex items-center justify-center gap-1 text-[11px] text-muted">
+        <dt class="flex items-center justify-center gap-1 text-xs text-muted">
           <UIcon
             :name="tile.icon"
             class="size-3.5 text-primary"
           />
           {{ tile.label }}
         </dt>
-        <dd class="mt-0.5 text-xl font-bold text-highlighted tabular-nums">
+        <dd class="mt-1 font-serif text-[1.75rem] leading-none text-primary tabular-nums">
           {{ tile.value }}
         </dd>
       </div>

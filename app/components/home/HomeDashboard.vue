@@ -333,21 +333,31 @@ function confirmSkip(task: CareTask, soilStillWet: boolean) {
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold tracking-tight text-highlighted">
-        {{ t('home.title') }}
-      </h1>
-      <p class="text-muted text-sm">
+    <header class="space-y-2.5 pt-1">
+      <p class="eyebrow text-primary">
         {{ todayFormatted }}
       </p>
-    </div>
-
-    <HomePlantSummary
-      v-if="!loading && plants.length > 0"
-      :plants="plants"
-      :today-task-count="todayTaskCount"
-      :overdue-task-count="overdueTaskCount"
-    />
+      <div
+        v-if="loading"
+        class="space-y-2"
+      >
+        <USkeleton class="h-8 w-11/12" />
+        <USkeleton class="h-8 w-2/3" />
+        <USkeleton class="h-4 w-1/2" />
+      </div>
+      <HomePlantSummary
+        v-else-if="plants.length > 0"
+        :plants="plants"
+        :today-task-count="todayTaskCount"
+        :overdue-task-count="overdueTaskCount"
+      />
+      <h1
+        v-else
+        class="page-title"
+      >
+        {{ t('home.title') }}
+      </h1>
+    </header>
 
     <HomeWateringRecalcWidget
       v-if="!loading && recalcEvents.length"
@@ -360,11 +370,10 @@ function confirmSkip(task: CareTask, soilStillWet: boolean) {
       v-if="loading"
       class="space-y-3"
     >
-      <USkeleton class="h-36 rounded-2xl" />
       <USkeleton
-        v-for="i in 3"
+        v-for="i in 4"
         :key="i"
-        class="h-[68px] rounded-2xl"
+        class="h-14 rounded-xl"
       />
     </div>
 
@@ -393,18 +402,19 @@ function confirmSkip(task: CareTask, soilStillWet: boolean) {
         v-model="view"
         :items="viewTabs"
         :content="false"
-        size="sm"
+        variant="link"
+        size="md"
         class="w-full"
       />
 
       <div
         v-if="tasksLoading"
-        class="space-y-2"
+        class="space-y-3"
       >
         <USkeleton
           v-for="i in 3"
           :key="i"
-          class="h-[68px] rounded-2xl"
+          class="h-14 rounded-xl"
         />
       </div>
 
