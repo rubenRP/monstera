@@ -81,7 +81,7 @@ node --env-file=.env scripts/migrate-user-to-clerk.mjs --clerk-id user_xxx --app
 
 ### Demo plant data
 
-Several migrations seed example plants and sites (e.g. Despacho, Oreja Polly) for the **first registered user** only. They run automatically on `db push`. This is intentional demo content, not live user data.
+A few early migrations insert example plants and sites (e.g. Despacho, Oreja Polly) for the oldest user in `auth.users`. On a new project there are no users yet when you run `db push`, so they insert nothing and your instance starts empty.
 
 ## 2. Environment variables
 
@@ -175,7 +175,7 @@ Deploy the Nitro output (`.output/`) on any Node 22 host (VPS, Railway, Fly.io, 
 
 ## 4. Scheduled jobs (non-Vercel)
 
-[`vercel.json`](../vercel.json) defines two cron jobs. Replicate them on your host with `curl` and `CRON_SECRET`.
+[`vercel.json`](../vercel.json) defines three cron jobs. Replicate them on your host with `curl` and `CRON_SECRET`.
 
 **Important:** Set `CRON_SECRET` in production (Vercel and self-hosted); without it, cron endpoints return **403**. The `x-vercel-cron` header alone is not trusted.
 
@@ -195,6 +195,10 @@ Example crontab (`CRON_SECRET` and domain as env vars or literals):
 # Exterior watering recalc (Sundays, midnight UTC)
 0 0 * * 0 curl -fsS -H "Authorization: Bearer $CRON_SECRET" \
   https://your-domain.example/api/cron/recalculate-watering
+
+# Indoor watering recalc (1st of the month, midnight UTC)
+0 0 1 * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" \
+  https://your-domain.example/api/cron/recalculate-watering-indoor
 ```
 
 Manual push test:
@@ -225,19 +229,10 @@ npx supabase db push   # if not already applied
 
 `supabase db reset` runs migrations plus [`supabase/seed.sql`](../supabase/seed.sql) (empty by default).
 
-## 6. Before making the repository public
-
-If you maintain a production instance, rotate secrets as a precaution when opening the repo:
-
-- Supabase publishable and secret keys
-- `CURSOR_API_KEY`, `PERENUAL_API_KEY`
-- VAPID keys and `CRON_SECRET`
-
-Confirm `.env` is not tracked (`git check-ignore .env` should succeed). Ensure `CRON_SECRET` is set on your production host.
-
 ## See also
 
-- [README](../README.md) — quick start
+- [README](../README.md) — overview
+- [features.md](./features.md) — what each feature needs
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — development workflow
 - [SECURITY.md](../SECURITY.md) — reporting vulnerabilities
 - [architecture.md](./architecture.md) — system overview for operators

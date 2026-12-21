@@ -32,6 +32,7 @@ shared/                 # Client/server shared code (#shared alias)
   utils/                # Pure logic: care, plants, species, cursor prompts
   constants/            # Labels and sort orders (Spanish user strings)
 supabase/migrations/    # Postgres schema (source of truth for the model)
+docs/                   # Features, self-hosting, architecture, watering algorithm (see "Documentation")
 landing/                # Static landing for GitHub Pages (reuses app/components/landing)
 auth/
   supabase/             # Nuxt layer: Supabase Auth (useAuthSession, client plugin, /login, requireAuthUser)
@@ -145,6 +146,23 @@ See also [`docs/watering-algorithm.md`](docs/watering-algorithm.md) for adaptive
 | Shared business rule | `shared/utils/<domain>/` |
 | New column/table | `supabase/migrations/<timestamp>_<description>.sql` + update `shared/types/database.ts` |
 
+## Documentation
+
+Documentation lives in this repository (there is no wiki) and changes in the **same PR** as the code it describes. A change is not done until the documents it affects are updated:
+
+| When the change… | Update |
+|------------------|--------|
+| Adds a feature, or changes what a feature does or needs | [`docs/features.md`](docs/features.md); the feature list in [`README.md`](README.md) for headline features |
+| Adds, renames or removes an environment variable | [`.env.example`](.env.example), the variables in [`docs/self-hosting.md`](docs/self-hosting.md), and "Environment variables" below if agents must follow a rule about it |
+| Adds or changes a scheduled job | [`vercel.json`](vercel.json), "Scheduled jobs" in [`docs/self-hosting.md`](docs/self-hosting.md), "Background jobs" in [`docs/architecture.md`](docs/architecture.md) |
+| Changes setup or deployment (Supabase dashboard, login providers, hosting) | [`docs/self-hosting.md`](docs/self-hosting.md) |
+| Changes watering factors or recalculation triggers | [`docs/watering-algorithm.md`](docs/watering-algorithm.md) |
+| Adds a table, an external service, or changes the auth or security model | [`docs/architecture.md`](docs/architecture.md) and the matching sections of this file |
+| Adds a convention, folder or command | This file, the matching [`.cursor/rules/`](.cursor/rules/) file (keep both in sync), and [`CONTRIBUTING.md`](CONTRIBUTING.md) if contributors need it |
+| Visibly changes a screen shown in the README | Say so in the PR; the screenshots in [`docs/images/screenshots/`](docs/images/screenshots) are refreshed by the maintainer |
+
+Write documentation in English, describe behavior (not the history of the change), and link code by path. If nothing needs updating, say so in the PR description.
+
 ## Environment variables
 
 See [`.env.example`](.env.example). Critical rules:
@@ -207,4 +225,5 @@ CI runs lint, typecheck, test, and build on every push/PR ([`.github/workflows/c
 ## Commits and PRs
 
 - Do not commit unless the user explicitly asks.
+- PR descriptions follow [`.github/pull_request_template.md`](.github/pull_request_template.md), including the documentation check.
 - CI: lint + typecheck + test + build on Node 22 (`.github/workflows/ci.yml`). E2E workflow is optional (`e2e.yml`).
