@@ -15,7 +15,7 @@ Playwright builds the app, runs `nuxt preview` on port 3000, and executes specs 
 | Flow | Route | Notes |
 |------|-------|-------|
 | Landing | `/` | Public hero, features, GitHub link without session |
-| Login | `/login` | Needs a Clerk test instance (testing tokens) plus a test Supabase project |
+| Login | `/login` | Needs a test Supabase project (Supabase Auth), or a Clerk test instance with testing tokens when built with `AUTH_PROVIDER=clerk` |
 | Home care | `/` | Complete / skip watering |
 | Create plant | `/plants/new` | Form → detail |
 | Calendar | `/calendar` | Tasks by date |

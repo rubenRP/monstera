@@ -6,7 +6,7 @@ import { resolveWateringReferenceForPlant } from '../../utils/care/wateringConte
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
 
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
 
   const body = await readBody(event)
   const parsed = resolveWateringReferenceRequestSchema.safeParse(body)

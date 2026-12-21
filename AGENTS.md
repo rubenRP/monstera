@@ -14,8 +14,8 @@ Indoor plant care PWA (watering/fertilizing calendar, AI diagnosis, weather reco
 |-------|------------|
 | Frontend | Nuxt 4, Vue 3, Nuxt UI 4, Tailwind 4, `@nuxtjs/i18n` (es/en) |
 | Backend | Nitro (`server/api`, `server/utils`) |
-| Auth | Clerk (`@clerk/nuxt`, email code) |
-| Data | Supabase (Postgres + Storage + RLS on Clerk JWT) |
+| Auth | Supabase Auth (default) or Clerk (`@clerk/nuxt`), email code; one layer per provider in `auth/`, picked at build time by `AUTH_PROVIDER` |
+| Data | Supabase (Postgres + Storage + RLS on the JWT `sub` claim) |
 | AI | `@cursor/sdk` on Nitro routes (`/api/diagnose`, `/api/recommend`) |
 | Species | Perenual API + cache in `species_profiles` |
 | PWA | `@vite-pwa/nuxt`, optional Web Push |
@@ -33,6 +33,9 @@ shared/                 # Client/server shared code (#shared alias)
   constants/            # Labels and sort orders (Spanish user strings)
 supabase/migrations/    # Postgres schema (source of truth for the model)
 landing/                # Static landing for GitHub Pages (reuses app/components/landing)
+auth/
+  supabase/             # Nuxt layer: Supabase Auth (useAuthSession, client plugin, /login, requireAuthUser)
+  clerk/                # Nuxt layer: same contract on top of @clerk/nuxt
 public/                 # Static assets, push service worker
 ```
 
@@ -51,7 +54,7 @@ flowchart TB
   subgraph data [Supabase]
     DB[(Postgres + RLS)]
     Storage[(plant-photos)]
-    Auth[Clerk JWT validation]
+    Auth[Supabase Auth or Clerk JWT]
   end
 
   subgraph server [Nitro server/api]
@@ -106,14 +109,15 @@ See also [`docs/watering-algorithm.md`](docs/watering-algorithm.md) for adaptive
 ### Composables (`app/composables/use*.ts`)
 
 - Export `function useXxx()` returning async methods and helpers.
-- Data access: `useSupabaseClient()` (sends the Clerk token, respects RLS) + `useAuthUser()` / `useRequireUserId()` for the Clerk user id; `useAccessToken()` for `/api/*` calls.
+- Data access: `useSupabaseClient()` (sends the user's token, respects RLS) + `useAuthUser()` / `useRequireUserId()` for the user id; `useAccessToken()` for `/api/*` calls.
+- Auth goes through `useAuthSession()` (contract in [`app/types/auth.ts`](app/types/auth.ts), implemented by the active layer in `auth/<provider>`). Never call a provider SDK (`useAuth()`, `supabase.auth`) from app code; provider-specific code lives in its layer.
 - Throw Supabase `error`; do not swallow exceptions.
 
 ### Server routes (`server/api/**`)
 
 - Secrets only via `useRuntimeConfig()` (`cursorApiKey`, `supabaseServiceKey`, `perenualApiKey`).
 - Elevated client: `getServiceSupabase()` in [`server/utils/supabase.ts`](server/utils/supabase.ts).
-- Routes touching user data: `const user = requireAuthUser(event)` ([`server/utils/auth.ts`](server/utils/auth.ts), Clerk validates the Bearer token) and filter by `user.id` → `user_id`. RLS policies use `auth.jwt() ->> 'sub'`, never `auth.uid()` (Clerk ids are not UUIDs).
+- Routes touching user data: `const user = await requireAuthUser(event)` (`auth/<provider>/server/utils/auth.ts` verifies the Bearer token) and filter by `user.id` → `user_id`. RLS policies use `auth.jwt() ->> 'sub'`, never `auth.uid()` (Clerk ids are not UUIDs; Supabase Auth ids are stored as text too).
 - Validate body with Zod (`safeParse` → `createError` 400).
 - AI: prompts in [`shared/utils/cursor/prompts.ts`](shared/utils/cursor/prompts.ts); client wrapper in [`app/composables/useAiApi.ts`](app/composables/useAiApi.ts).
 
@@ -145,7 +149,7 @@ See also [`docs/watering-algorithm.md`](docs/watering-algorithm.md) for adaptive
 
 See [`.env.example`](.env.example). Critical rules:
 
-- **`NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY`** (client) / **`NUXT_CLERK_SECRET_KEY`** (server only).
+- **`AUTH_PROVIDER`**: `supabase` (default) or `clerk`, read at build time. **`NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY`** (client) / **`NUXT_CLERK_SECRET_KEY`** (server only) are only for Clerk; setting the publishable key selects Clerk when `AUTH_PROVIDER` is unset.
 - **`SUPABASE_KEY`** / **`NUXT_PUBLIC_SUPABASE_KEY`**: publishable (client). **`NUXT_SUPABASE_SECRET_KEY`**: server only, never in the bundle.
 - **Do not** add a `SUPABASE_DB` variable — it breaks `supabase db push`.
 - `CURSOR_API_KEY`, `PERENUAL_API_KEY` are server-only (`runtimeConfig`).
@@ -157,7 +161,7 @@ npm run dev          # development
 npm run build        # production build
 npm run generate:landing  # static landing (GitHub Pages) in landing/.output/public
 npm run lint         # ESLint (@nuxt/eslint, no trailing comma)
-npm run typecheck    # vue-tsc via nuxt typecheck
+npm run typecheck    # vue-tsc via nuxt typecheck (AUTH_PROVIDER=clerk to check the Clerk layer)
 npm run test         # unit (shared/) + component tests (app/**/*.nuxt.test.ts)
 npm run test:unit    # shared/ only
 npm run test:nuxt    # Nuxt component tests only

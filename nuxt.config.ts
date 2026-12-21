@@ -1,11 +1,16 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from 'node:url'
+import { resolveAuthProvider } from './shared/utils/auth/provider'
+
+// Login provider, fixed at build time: each one is a layer in auth/<provider>.
+const authProvider = resolveAuthProvider(process.env)
 
 export default defineNuxtConfig({
+  extends: [`./auth/${authProvider}`],
+
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',
-    '@clerk/nuxt',
     '@vite-pwa/nuxt',
     '@nuxtjs/i18n'
   ],
@@ -76,13 +81,12 @@ export default defineNuxtConfig({
     }
   },
 
-  clerk: {
-    signInUrl: '/login',
-    signInFallbackRedirectUrl: '/',
-    signInForceRedirectUrl: '/',
-    signUpUrl: '/login',
-    signUpFallbackRedirectUrl: '/',
-    signUpForceRedirectUrl: '/'
+  // Typecheck the active auth layer's app code too: Nuxt only adds layers/* to the app tsconfig
+  // (its server/ folder is already included by Nitro).
+  typescript: {
+    tsConfig: {
+      include: [`../auth/${authProvider}/app/**/*`]
+    }
   },
 
   eslint: {

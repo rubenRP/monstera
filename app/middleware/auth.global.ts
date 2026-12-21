@@ -7,7 +7,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const showLanding = useRuntimeConfig().public.showLanding
   if (to.path === '/login' || (to.path === '/' && showLanding)) return
 
-  const { isLoaded, isSignedIn } = useAuth()
+  const { isLoaded, userId } = useAuthSession()
   if (!isLoaded.value) {
     await new Promise<void>((resolve) => {
       const stop = watch(isLoaded, (loaded) => {
@@ -17,5 +17,5 @@ export default defineNuxtRouteMiddleware(async (to) => {
       })
     })
   }
-  if (!isSignedIn.value) return navigateTo('/login')
+  if (!userId.value) return navigateTo('/login')
 })

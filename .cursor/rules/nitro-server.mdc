@@ -15,15 +15,9 @@ alwaysApply: false
 
 ```typescript
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig()
+  // Verifies the Bearer token with the active auth provider (auth/<provider>/server/utils/auth.ts), 401 otherwise.
+  const user = await requireAuthUser(event)
   const supabase = getServiceSupabase()
-
-  const authHeader = getHeader(event, 'authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
-    throw createError({ statusCode: 401, message: 'No autorizado' })
-  }
-  const { data: { user }, error } = await supabase.auth.getUser(authHeader.slice(7))
-  if (error || !user) throw createError({ statusCode: 401, message: 'Sesión inválida' })
 
   // Validate body/query with Zod, filter .eq('user_id', user.id)
 })

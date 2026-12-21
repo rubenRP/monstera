@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   const { endpoint, keys } = parsed.data
 
   const supabase = getServiceSupabase()
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
 
   await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint)
 

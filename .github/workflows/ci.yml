@@ -33,15 +33,31 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
-      - name: Typecheck
+      # Each auth provider is a layer picked at build time (auth/<provider>): check both.
+      - name: Typecheck (Supabase Auth)
         run: pnpm run typecheck
+        env:
+          AUTH_PROVIDER: supabase
+
+      - name: Typecheck (Clerk)
+        run: pnpm run typecheck
+        env:
+          AUTH_PROVIDER: clerk
 
       - name: Unit and component tests
         run: pnpm run test
 
-      - name: Build
+      - name: Build (Supabase Auth)
         run: pnpm run build
         env:
+          AUTH_PROVIDER: supabase
+          SUPABASE_URL: https://placeholder.supabase.co
+          SUPABASE_KEY: placeholder-key
+
+      - name: Build (Clerk)
+        run: pnpm run build
+        env:
+          AUTH_PROVIDER: clerk
           SUPABASE_URL: https://placeholder.supabase.co
           SUPABASE_KEY: placeholder-key
           NUXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co

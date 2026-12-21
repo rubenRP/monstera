@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
     throwApiError(400, API_ERROR_CODES.PUSH_INVALID_SUBSCRIPTION)
   }
 
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
   const supabase = getServiceSupabase()
 
   const { error } = await supabase
