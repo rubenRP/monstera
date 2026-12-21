@@ -73,7 +73,7 @@ function taskMenu(task: CareTask): DropdownMenuItem[][] {
 
 <template>
   <section
-    class="rounded-2xl border border-default bg-elevated/50 p-4"
+    class="border-b border-default pb-1"
     :aria-label="t('care.pendingTasks')"
   >
     <div class="flex items-center gap-4">
@@ -118,11 +118,11 @@ function taskMenu(task: CareTask): DropdownMenuItem[][] {
         </div>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium uppercase tracking-wide text-muted">
+        <p class="eyebrow text-muted">
           {{ t('plants.nextWatering') }}
         </p>
         <p
-          class="text-lg font-semibold first-letter:uppercase"
+          class="mt-1 font-serif text-[1.75rem] leading-tight first-letter:uppercase"
           :class="daysLeft != null && daysLeft < 0 ? 'text-warning' : 'text-highlighted'"
         >
           {{ waterTask ? taskDueLabel(waterTask.due_at) : t('plants.noWaterScheduled') }}
@@ -136,7 +136,7 @@ function taskMenu(task: CareTask): DropdownMenuItem[][] {
 
     <ul
       v-if="sortedTasks.length"
-      class="mt-4 divide-y divide-default border-t border-default"
+      class="mt-4 divide-y divide-default border-t-[1.5px] border-inverted/80"
     >
       <li
         v-for="task in sortedTasks"

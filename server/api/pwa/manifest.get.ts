@@ -32,7 +32,7 @@ export default defineEventHandler((event) => {
   const theme = query.theme ?? getCookie(event, 'nuxt-color-mode')
   const dark = theme === 'dark'
   const description = (lang === 'en' ? en : es).app.pwaDescription
-  const surface = dark ? '#18191B' : '#F5F0E4'
+  const surface = dark ? '#121A13' : '#F5F0E4'
 
   setResponseHeader(event, 'content-type', 'application/manifest+json; charset=utf-8')
   setResponseHeader(event, 'cache-control', 'no-cache')

@@ -85,7 +85,7 @@ async function onMoveSiteConfirm(siteId: string | null) {
   >
     <div class="flex items-start justify-between">
       <div>
-        <h1 class="text-2xl font-bold flex items-center gap-2">
+        <h1 class="page-title flex items-center gap-2">
           <UIcon
             name="i-lucide-map-pin"
             class="text-primary"

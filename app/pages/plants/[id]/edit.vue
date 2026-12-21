@@ -45,7 +45,7 @@ async function onSubmit(data: PlantFormInput, photo?: File, options?: { removePh
 
 <template>
   <div class="space-y-4">
-    <h1 class="text-2xl font-bold">
+    <h1 class="page-title">
       {{ t('plants.editTitle') }}
     </h1>
     <USkeleton

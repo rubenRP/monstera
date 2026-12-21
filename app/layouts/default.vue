@@ -15,9 +15,8 @@ const nav = computed(() => [
   { to: '/settings', label: t('nav.settings'), icon: 'i-lucide-settings' }
 ])
 
-/** Mobile bar: settings lives in the header so the "+" button can sit in the middle. */
-const mobileNavLeft = computed(() => nav.value.slice(0, 2))
-const mobileNavRight = computed(() => nav.value.slice(2, 4))
+/** Mobile bar: settings and the "+" menu live in the header, so the bar keeps four plain tabs. */
+const mobileNav = computed(() => nav.value.slice(0, 4))
 
 const todayBadge = computed(() => {
   const n = todayTaskCount.value ?? 0
@@ -47,12 +46,11 @@ function goBack() {
 </script>
 
 <template>
-  <div class="relative min-h-screen flex flex-col md:flex-row pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-    <AppBackground />
-    <aside class="hidden md:flex md:flex-col md:w-56 md:border-r md:border-default/60 md:min-h-screen md:p-4 md:sticky md:top-0 md:backdrop-blur-sm">
+  <div class="relative min-h-screen flex flex-col md:flex-row pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+    <aside class="hidden md:flex md:flex-col md:w-56 md:border-r md:border-default md:min-h-screen md:p-4 md:sticky md:top-0">
       <NuxtLink
         to="/"
-        class="flex items-center gap-2 font-bold text-lg text-primary mb-8 px-2"
+        class="flex items-center gap-2 font-serif font-semibold text-xl tracking-tight text-primary mb-8 px-2"
       >
         <AppLogo />
         Monstera
@@ -66,15 +64,15 @@ function goBack() {
         />
       </AppQuickAddMenu>
       <nav
-        class="flex flex-col gap-1"
+        class="flex flex-col gap-0.5"
         :aria-label="t('nav.mainNav')"
       >
         <NuxtLink
           v-for="item in nav"
           :key="item.to"
           :to="item.to"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-full text-sm font-medium transition-all"
-          :class="isActive(item.to) ? 'bg-primary/10 text-primary font-semibold ring-1 ring-inset ring-primary/15 shadow-sm shadow-primary/5' : 'text-muted hover:bg-elevated hover:text-default'"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors"
+          :class="isActive(item.to) ? 'bg-primary/8 text-primary font-semibold' : 'text-muted font-medium hover:bg-elevated hover:text-default'"
         >
           <UIcon
             :name="item.icon"
@@ -102,7 +100,7 @@ function goBack() {
         />
         {{ t('pwa.offline') }}
       </p>
-      <header class="sticky top-0 z-40 border-b border-default/60 bg-default/75 backdrop-blur-lg px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] md:hidden">
+      <header class="sticky top-0 z-40 bg-default/90 backdrop-blur-md px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top,0px))] md:hidden">
         <div class="max-w-lg mx-auto flex items-center justify-between">
           <UButton
             v-if="showBack"
@@ -116,7 +114,7 @@ function goBack() {
           <NuxtLink
             v-else
             to="/"
-            class="flex items-center gap-2 font-bold text-lg text-primary"
+            class="flex items-center gap-2 font-serif font-semibold text-xl tracking-tight text-primary"
           >
             <AppLogo />
             Monstera
@@ -131,11 +129,18 @@ function goBack() {
               :aria-label="t('nav.settings')"
               :class="isActive('/settings') ? 'text-primary' : ''"
             />
+            <AppQuickAddMenu side="bottom">
+              <UButton
+                icon="i-lucide-plus"
+                class="ml-1 size-9 justify-center rounded-full"
+                :aria-label="t('quickAdd.button')"
+              />
+            </AppQuickAddMenu>
           </div>
         </div>
       </header>
 
-      <header class="hidden md:flex border-b border-default/60 bg-default/60 backdrop-blur-sm px-6 py-3 items-center justify-between">
+      <header class="hidden md:flex px-6 py-3 items-center justify-between">
         <UButton
           v-if="showBack"
           icon="i-lucide-arrow-left"
@@ -154,16 +159,17 @@ function goBack() {
     </div>
 
     <nav
-      class="fixed bottom-0 inset-x-0 z-40 border-t border-default/60 bg-default/75 backdrop-blur-lg md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
+      class="fixed bottom-0 inset-x-0 z-40 border-t border-default bg-default/95 backdrop-blur-md md:hidden pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]"
       :aria-label="t('nav.mainNav')"
     >
-      <div class="flex items-end pt-2 pb-1 px-1">
+      <div class="max-w-lg mx-auto flex items-stretch px-1 pt-1.5">
         <NuxtLink
-          v-for="item in mobileNavLeft"
+          v-for="item in mobileNav"
           :key="item.to"
           :to="item.to"
-          class="relative flex flex-1 flex-col items-center justify-center gap-1 min-h-11 px-0.5 py-2 text-xs leading-none font-medium rounded-full transition-all"
-          :class="isActive(item.to) ? 'text-primary bg-primary/10 ring-1 ring-inset ring-primary/15' : 'text-muted hover:text-default'"
+          class="relative flex flex-1 flex-col items-center justify-center gap-1 min-h-12 px-0.5 pt-1 pb-1.5 text-[11px] leading-none transition-colors"
+          :class="isActive(item.to) ? 'text-primary font-semibold' : 'text-muted font-medium hover:text-default'"
+          :aria-current="isActive(item.to) ? 'page' : undefined"
         >
           <span class="relative">
             <UIcon
@@ -177,32 +183,11 @@ function goBack() {
             >{{ todayBadge }}</span>
           </span>
           {{ item.label }}
-        </NuxtLink>
-
-        <div class="flex flex-1 justify-center">
-          <AppQuickAddMenu>
-            <UButton
-              icon="i-lucide-plus"
-              size="xl"
-              class="-mt-6 size-14 justify-center rounded-full shadow-lg shadow-primary/30 ring-4 ring-default"
-              :ui="{ leadingIcon: 'size-7' }"
-              :aria-label="t('quickAdd.button')"
-            />
-          </AppQuickAddMenu>
-        </div>
-
-        <NuxtLink
-          v-for="item in mobileNavRight"
-          :key="item.to"
-          :to="item.to"
-          class="flex flex-1 flex-col items-center justify-center gap-1 min-h-11 px-0.5 py-2 text-xs leading-none font-medium rounded-full transition-all"
-          :class="isActive(item.to) ? 'text-primary bg-primary/10 ring-1 ring-inset ring-primary/15' : 'text-muted hover:text-default'"
-        >
-          <UIcon
-            :name="item.icon"
-            class="w-5 h-5"
+          <span
+            class="size-1 rounded-full"
+            :class="isActive(item.to) ? 'bg-primary' : 'bg-transparent'"
+            aria-hidden="true"
           />
-          {{ item.label }}
         </NuxtLink>
       </div>
     </nav>

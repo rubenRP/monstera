@@ -37,7 +37,7 @@ async function onSubmit(data: SiteFormInput) {
 
 <template>
   <div class="space-y-4">
-    <h1 class="text-2xl font-bold">
+    <h1 class="page-title">
       {{ t('sites.editTitle') }}
     </h1>
     <USkeleton
