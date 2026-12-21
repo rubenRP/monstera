@@ -122,7 +122,7 @@ npm run generate:landing   # static files in landing/.output/public
 
 Spanish is served at `/` and English at `/en/`; visitors whose browser prefers English are redirected from `/` on their first visit.
 
-[`.github/workflows/pages.yml`](../.github/workflows/pages.yml) builds and deploys it on every push to `main` that touches the landing, and on demand from the Actions tab. To enable it, set **Settings → Pages → Source** to **GitHub Actions**. The base path is detected automatically: `/<repo>/` on `<user>.github.io`, or `/` with a custom domain. `NUXT_PUBLIC_GITHUB_URL` (optional, as a repository variable passed to the workflow) changes the repository the buttons link to.
+[`.github/workflows/pages.yml`](../.github/workflows/pages.yml) builds and deploys it on every push to `main` that touches the landing, and on demand from the Actions tab. To enable it, set **Settings → Pages → Source** to **GitHub Actions**. The base path is detected automatically: `/<repo>/` on `<user>.github.io`, or `/` with a custom domain. The GitHub buttons link to the repository the workflow runs in, so a fork links to itself; set the repository variable `NUXT_PUBLIC_GITHUB_URL` to point them elsewhere.
 
 ### Optional — Web Push
 
