@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
 const colorMode = useColorMode()
+const showLanding = useRuntimeConfig().public.showLanding as boolean
 
 useLocalePersistence()
 
@@ -26,7 +27,9 @@ useHead({
     { name: 'description', content: () => t('app.description') },
     { name: 'theme-color', content: themeColor },
     { name: 'apple-mobile-web-app-status-bar-style', content: statusBarStyle },
-    { name: 'apple-mobile-web-app-capable', content: 'yes' }
+    { name: 'apple-mobile-web-app-capable', content: 'yes' },
+    // A private instance (landing hidden) should stay out of search results.
+    ...(showLanding ? [] : [{ name: 'robots', content: 'noindex, nofollow' }])
   ],
   htmlAttrs: {
     lang: () => locale.value
