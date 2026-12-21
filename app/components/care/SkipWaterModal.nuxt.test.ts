@@ -14,6 +14,7 @@ describe('SkipWaterModal', () => {
       plant: {
         id: 'plant-1',
         name: 'Monstera',
+        species: null,
         photo_path: null,
         health_status: 'healthy',
         archived_at: null,

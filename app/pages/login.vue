@@ -16,12 +16,12 @@ const appearance = computed(() => {
       borderRadius: '0.5rem',
       ...(dark
         ? {
-            colorBackground: '#222326',
-            colorText: '#f4f4f5',
-            colorTextSecondary: '#a1a1aa',
-            colorInputBackground: '#18191B',
-            colorInputText: '#f4f4f5',
-            colorNeutral: '#f4f4f5'
+            colorBackground: '#1C271D',
+            colorText: '#F5F0E4',
+            colorTextSecondary: '#A5B1A3',
+            colorInputBackground: '#121A13',
+            colorInputText: '#F5F0E4',
+            colorNeutral: '#F5F0E4'
           }
         : {})
     },

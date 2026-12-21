@@ -32,7 +32,7 @@ function goHome() {
         <p class="text-sm font-medium text-muted">
           {{ error.statusCode }}
         </p>
-        <h1 class="text-2xl font-bold text-highlighted">
+        <h1 class="page-title">
           {{ isNotFound ? t('errors.page.notFoundTitle') : t('errors.page.genericTitle') }}
         </h1>
         <p class="text-muted">

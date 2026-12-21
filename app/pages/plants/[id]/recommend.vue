@@ -82,7 +82,7 @@ async function applySuggestedInterval() {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-bold">
+      <h1 class="page-title">
         {{ t('recommend.title') }}
       </h1>
       <p class="text-muted text-sm">

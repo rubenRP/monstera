@@ -5,7 +5,7 @@ const colorMode = useColorMode()
 useLocalePersistence()
 
 const themeColor = computed(() =>
-  colorMode.value === 'dark' ? '#18191B' : '#F5F0E4'
+  colorMode.value === 'dark' ? '#121A13' : '#F5F0E4'
 )
 
 const manifestHref = computed(() => {
