@@ -12,17 +12,21 @@ const sizeClass = computed(() => {
     default: return 'w-6 h-6'
   }
 })
+
+// Prefix with the app base URL so the logo also resolves when served from a subpath
+// (the static landing on GitHub Pages lives under /<repo>/).
+const baseURL = useRuntimeConfig().app.baseURL
 </script>
 
 <template>
   <img
-    src="/monstera-logo-mark-light.svg"
+    :src="`${baseURL}monstera-logo-mark-light.svg`"
     alt=""
     aria-hidden="true"
     :class="[sizeClass, 'shrink-0 dark:hidden']"
   >
   <img
-    src="/monstera-logo-mark-dark.svg"
+    :src="`${baseURL}monstera-logo-mark-dark.svg`"
     alt=""
     aria-hidden="true"
     :class="[sizeClass, 'hidden shrink-0 dark:block']"

@@ -1,0 +1,78 @@
+name: pages
+
+# Publishes the static landing (`landing/`) to GitHub Pages.
+# Requires Settings → Pages → Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths:
+      - landing/**
+      - app/components/landing/**
+      - app/components/AppLogo.vue
+      - app/components/AppBackground.vue
+      - app/composables/usePublicGithubUrl.ts
+      - app/assets/css/**
+      - app/app.config.ts
+      - i18n/locales/**
+      - public/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - name: Install node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Generate landing
+        run: pnpm run generate:landing
+        env:
+          # "/<repo>" on <user>.github.io, empty with a custom domain.
+          NUXT_APP_BASE_URL: ${{ steps.pages.outputs.base_path }}/
+          # Optional repository variable; defaults to the upstream repository.
+          NUXT_PUBLIC_GITHUB_URL: ${{ vars.NUXT_PUBLIC_GITHUB_URL }}
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: landing/.output/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
