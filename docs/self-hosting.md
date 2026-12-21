@@ -6,7 +6,7 @@ Guide for running your own Monstera instance with a Supabase project and a Node.
 
 - **Node.js 22** (matches CI)
 - A [Supabase](https://supabase.com) project (hosted is recommended)
-- A [Clerk](https://clerk.com) application (login)
+- Optional: a [Clerk](https://clerk.com) application, only if you prefer Clerk to Supabase Auth for login
 - HTTPS domain for production (required for PWA)
 - Optional: system cron or another scheduler for background jobs
 
@@ -43,20 +43,36 @@ npx supabase db push
 
 Migrations create all tables, RLS policies, and the private `plant-photos` storage bucket. No manual dashboard steps are needed for schema or storage.
 
-### Auth (Clerk)
+### Auth
 
-Login is handled by [Clerk](https://clerk.com). Supabase only validates Clerk's session token (third-party auth), and RLS reads the Clerk user id from the JWT `sub` claim.
+Pick the login provider with `AUTH_PROVIDER` at **build time**: `supabase` (default) or `clerk`. When it is unset, Clerk is used only if `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is set. Each provider is a Nuxt layer in [`auth/`](../auth); the rest of the app does not depend on either.
+
+Both work with the same schema: RLS compares `auth.jwt() ->> 'sub'` with `user_id`, which holds the Supabase user UUID or the Clerk user id.
+
+#### Supabase Auth (default)
+
+Users enter their email and get a 6-digit code (the email also carries a sign-in link). No service besides Supabase is needed.
+
+1. **Authentication → URL Configuration**: set **Site URL** to your domain and add `https://your-domain.example/login` (and `http://localhost:3000/login` for development) to **Redirect URLs**.
+2. **Authentication → Emails → Magic Link**: use [`supabase/templates/magic_link.html`](../supabase/templates/magic_link.html), or any template that includes `{{ .Token }}`. The default template only has the link, and on iPhone the link opens Safari instead of the installed app. Local `supabase start` already uses this template.
+3. **Production email**: configure a custom **SMTP** server in the Auth settings. Supabase's built-in sender is heavily rate-limited and meant for testing. Locally, `supabase start` captures emails in [Inbucket](http://localhost:54324).
+4. **Recommended**: switch the project to asymmetric **JWT signing keys** (Project Settings → JWT Keys). The server then verifies tokens locally; with the legacy shared secret every API call asks the Auth server.
+5. **Private instance**: once your account exists, turn off **Allow new users to sign up** (Authentication → Sign In / Up). Unknown emails then get "This email doesn't have access".
+
+#### Clerk
+
+Supabase validates Clerk's session token (third-party auth). Build with `AUTH_PROVIDER=clerk`, or just set the Clerk keys.
 
 1. Create a Clerk application and enable **Email** sign-in with *Email verification code*.
 2. Clerk dashboard → **Integrations → Supabase** → activate (adds the `role: authenticated` claim to session tokens).
 3. Supabase dashboard → **Authentication → Sign In / Up → Third-Party Auth → Add → Clerk**, using your Clerk domain. For local `supabase start`, enable `[auth.third_party.clerk]` in `supabase/config.toml`.
 4. Add your production domain to the allowed origins of the Clerk application and use the production keys (`pk_live_…`, `sk_live_…`).
 
-Emails (verification codes) are sent by Clerk: no SMTP setup in Supabase is needed.
+Emails (verification codes) are sent by Clerk: no SMTP setup in Supabase is needed. To keep the instance private, restrict sign-ups in Clerk (**Restrictions → Sign-up mode → Restricted**, or an allowlist).
 
-### Migrating an existing Supabase Auth user
+#### Switching providers
 
-`db push` converts every `user_id` column to `TEXT`; existing rows keep their old UUID. After signing in once with Clerk, reassign them (and move the photos in Storage):
+User ids differ between providers (a UUID with Supabase Auth, `user_…` with Clerk), so existing data does not follow a switch on its own. To move from Supabase Auth to Clerk, sign in once with Clerk and reassign the rows (and move the photos in Storage):
 
 ```bash
 node --env-file=.env scripts/migrate-user-to-clerk.mjs --clerk-id user_xxx          # dry run
@@ -79,8 +95,13 @@ Copy [`.env.example`](../.env.example) to `.env` and fill in values from **Proje
 | `SUPABASE_KEY` | **Publishable** (anon) | Client; respects RLS |
 | `NUXT_SUPABASE_SECRET_KEY` | **Secret** (service_role) | Server routes only |
 
-| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | — | Clerk publishable key (client) |
-| `NUXT_CLERK_SECRET_KEY` | — | Clerk secret key (server only) |
+### Login provider
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `AUTH_PROVIDER` | `supabase` (`clerk` if a Clerk key is set) | `supabase` or `clerk`; read at build time, see [Auth](#auth) |
+| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | — | Clerk only: publishable key (client) |
+| `NUXT_CLERK_SECRET_KEY` | — | Clerk only: secret key (server only) |
 
 > Never expose the **Secret** keys in the frontend or commit them to Git.  
 > Aliases `NUXT_PUBLIC_SUPABASE_URL` / `NUXT_PUBLIC_SUPABASE_KEY` / `SUPABASE_SECRET_KEY` are also supported.
