@@ -10,7 +10,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000
 const cache = new Map<string, { at: number, items: SpeciesSuggestion[] }>()
 
 export default defineEventHandler(async (event) => {
-  requireAuthUser(event)
+  await requireAuthUser(event)
 
   const parsed = querySchema.safeParse(getQuery(event))
   if (!parsed.success) {

@@ -5,8 +5,7 @@ import { isIosDevice, type PushStatus } from '~/composables/usePushNotifications
 
 const { t, locales, locale, setLocale } = useI18n()
 const supabase = useSupabaseClient()
-const { user } = useUser()
-const { signOut: clerkSignOut } = useAuth()
+const { email, signOut: authSignOut } = useAuthSession()
 const { getAccessToken } = useAccessToken()
 const { requireUserId } = useRequireUserId()
 const config = useRuntimeConfig()
@@ -265,7 +264,7 @@ async function recalculateExteriorWatering() {
 }
 
 async function signOut() {
-  await clerkSignOut.value()
+  await authSignOut()
   await navigateTo('/login')
 }
 
@@ -318,7 +317,7 @@ async function onLocaleChange(value: string) {
         {{ t('settings.account') }}
       </template>
       <p class="text-sm text-muted">
-        {{ user?.primaryEmailAddress?.emailAddress }}
+        {{ email }}
       </p>
       <UButton
         class="mt-3"

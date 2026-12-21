@@ -99,7 +99,7 @@ export default defineEventHandler(async (event) => {
   const locale = getRequestLocale(event)
 
   const supabase = getServiceSupabase()
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
 
   const { data: plant, error: plantError } = await supabase
     .from('plants')

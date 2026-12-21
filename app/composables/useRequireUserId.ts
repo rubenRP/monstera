@@ -3,7 +3,7 @@ export function isValidUserId(id: unknown): id is string {
 }
 
 export function useRequireUserId() {
-  const { userId, isLoaded } = useAuth()
+  const { userId, isLoaded } = useAuthSession()
 
   async function requireUserId(): Promise<string> {
     if (!isLoaded.value) {

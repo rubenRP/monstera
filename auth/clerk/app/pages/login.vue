@@ -35,7 +35,6 @@ const appearance = computed(() => {
 // Keep Clerk's own UI texts in the app language. On a cold load `isLoaded` can already be true
 // (SSR auth state) before `window.Clerk` exists, and `updateClerkOptions` throws
 // "Missing Clerk instance" then, which turned /login into a 500. Wait for the instance too.
-const showLanding = useRuntimeConfig().public.showLanding as boolean
 const clerk = useClerk()
 watch([isLoaded, clerk, locale], ([loaded, , current]) => {
   if (!import.meta.client || !loaded || !window.Clerk) return
@@ -49,51 +48,20 @@ watch([isLoaded, isSignedIn], ([loaded, signedIn]) => {
 </script>
 
 <template>
-  <div class="relative min-h-screen flex items-center justify-center p-4 bg-default overflow-hidden">
-    <AppBackground variant="hero" />
-    <div class="relative w-full max-w-md space-y-6">
-      <div class="flex items-center justify-center gap-2">
-        <AppLogo size="lg" />
-        <div>
-          <h1 class="text-xl font-bold">
-            {{ t('app.title') }}
-          </h1>
-          <p class="text-sm text-muted">
-            {{ t('auth.loginSubtitle') }}
-          </p>
-        </div>
-      </div>
-
-      <ClientOnly>
-        <SignIn
-          routing="hash"
-          :appearance="appearance"
-        />
-        <template #fallback>
-          <div class="flex justify-center py-10">
-            <UIcon
-              name="i-lucide-loader-circle"
-              class="size-8 text-primary animate-spin"
-            />
-          </div>
-        </template>
-      </ClientOnly>
-
-      <div
-        v-if="showLanding"
-        class="text-center"
-      >
-        <NuxtLink
-          to="/"
-          class="inline-flex items-center gap-1 text-sm text-muted hover:text-primary"
-        >
+  <AuthShell>
+    <ClientOnly>
+      <SignIn
+        routing="hash"
+        :appearance="appearance"
+      />
+      <template #fallback>
+        <div class="flex justify-center py-10">
           <UIcon
-            name="i-lucide-arrow-left"
-            class="size-4"
+            name="i-lucide-loader-circle"
+            class="size-8 text-primary animate-spin"
           />
-          {{ t('auth.backToLanding') }}
-        </NuxtLink>
-      </div>
-    </div>
-  </div>
+        </div>
+      </template>
+    </ClientOnly>
+  </AuthShell>
 </template>

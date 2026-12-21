@@ -33,7 +33,7 @@ When changing watering/fertilizing, review in order:
 
 - Files in `supabase/migrations/` with timestamp `YYYYMMDDHHMMSS_description.sql`.
 - After migration: update `shared/types/database.ts` and Zod schemas if needed.
-- RLS: `auth.uid() = user_id` policies on user tables.
+- RLS: `(SELECT auth.jwt() ->> 'sub') = user_id` policies on user tables (`user_id` is TEXT). Never `auth.uid()`: it casts to UUID and fails for Clerk ids.
 - Apply: `npx supabase db push` (linked project).
 
 ## Postgres enums

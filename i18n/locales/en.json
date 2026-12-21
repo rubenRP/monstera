@@ -52,6 +52,27 @@
   },
   "auth": {
     "loginSubtitle": "Sign in with your email",
+    "email": "Email",
+    "emailPlaceholder": "you{'@'}email.com",
+    "sendCode": "Send sign-in code",
+    "sendCodeError": "Couldn't send the code",
+    "checkEmail": "Check your email",
+    "codeSent": "We sent you a 6-digit code and a sign-in link.",
+    "codeSentPwa": "We sent you a 6-digit code. Enter it here — on iPhone the email link opens Safari and does not sign you into the installed app.",
+    "otpLabel": "6-digit code",
+    "otpInvalid": "Enter the 6-digit code from your email",
+    "verifyCode": "Sign in",
+    "verifyCodeError": "Invalid or expired code",
+    "resendCode": "Resend code",
+    "resendIn": "Resend in {seconds}s",
+    "useAnotherEmail": "Use another email",
+    "errors": {
+      "rateLimit": "Too many codes requested. Wait a minute and try again.",
+      "codeExpired": "The code has expired or is wrong. Request a new one.",
+      "invalidEmail": "Check the email address: it doesn't look valid.",
+      "notAllowed": "This email doesn't have access to Monstera.",
+      "network": "You're offline. Check your connection and try again."
+    },
     "notAuthenticated": "Not authenticated",
     "loginTitle": "Sign in",
     "backToLanding": "Back to the home page"

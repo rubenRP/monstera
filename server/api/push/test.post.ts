@@ -3,7 +3,7 @@ import { translate } from '#shared/utils/i18n/translate'
 import { sendPushToUser } from '../../utils/push/sendToUser'
 
 export default defineEventHandler(async (event) => {
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
   const supabase = getServiceSupabase()
 
   const vapid = getVapidKeysFromConfig()
