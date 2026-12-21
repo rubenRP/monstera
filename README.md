@@ -4,6 +4,8 @@ PWA for caring for indoor plants: watering and fertilizing calendar, AI diagnosi
 
 **Self-hosting:** see [docs/self-hosting.md](docs/self-hosting.md) for Supabase setup, environment variables, cron jobs, and production auth.
 
+**Landing page:** a static build of the landing is published to GitHub Pages from [`landing/`](landing) ([details](docs/self-hosting.md#static-landing-on-github-pages)).
+
 ## Stack
 
 - **Nuxt 4** + Vue 3 + Nuxt UI

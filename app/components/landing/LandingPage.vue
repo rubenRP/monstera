@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import type { AppLocale } from '#shared/types/database'
 
+// The static GitHub Pages build (`landing/`) has no app to sign in to, so it hides the button.
+withDefaults(defineProps<{
+  showSignIn?: boolean
+}>(), {
+  showSignIn: true
+})
+
 const { t, locales, locale, setLocale } = useI18n()
 const { githubUrl, selfHostingDocsUrl } = usePublicGithubUrl()
 
@@ -51,6 +58,7 @@ useHead({
             />
             <UColorModeButton />
             <UButton
+              v-if="showSignIn"
               to="/login"
               size="sm"
               color="neutral"
