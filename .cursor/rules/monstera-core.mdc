@@ -15,5 +15,6 @@ alwaysApply: true
 - **Env**: do not use a `SUPABASE_DB` variable (breaks Supabase CLI).
 - **Style**: no trailing comma (ESLint); minimal changes, no unrelated refactors.
 - **Verification**: run `npm run lint`, `npm run typecheck`, and `npm run test` after relevant changes.
+- **Dependencies**: CI installs with `npm ci` from `package-lock.json`; commit lockfile changes together with the `package.json` changes that cause them.
 - **Documentation**: update the docs a change affects in the same PR (features, env vars, scheduled jobs, setup, conventions); the table is in the "Documentation" section of `AGENTS.md`.
 - **Commits**: only when the user explicitly asks.

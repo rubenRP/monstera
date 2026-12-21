@@ -6,7 +6,7 @@ Indoor plant care PWA (watering/fertilizing calendar, AI diagnosis, weather reco
 
 1. Read the rules in [`.cursor/rules/`](.cursor/rules/) (applied automatically in Cursor).
 2. Run `npm install` and copy `.env` from [`.env.example`](.env.example) if needed.
-3. After substantial changes: `npm run lint` and `npm run typecheck` (CI uses **pnpm**; same outcome).
+3. After substantial changes: `npm run lint` and `npm run typecheck`. CI installs with `npm ci` from [`package-lock.json`](package-lock.json), so commit lockfile changes with the `package.json` changes that cause them.
 
 ## Stack
 
