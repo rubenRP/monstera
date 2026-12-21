@@ -29,7 +29,7 @@ export function useCareTasks() {
     if (error) throw error
   }
 
-  const taskSelect = '*, plant:plants(id, name, photo_path, health_status, archived_at, last_watered_at, site:sites(id, name))'
+  const taskSelect = '*, plant:plants(id, name, species, photo_path, health_status, archived_at, last_watered_at, site:sites(id, name))'
 
   function filterActivePlantTasks(tasks: CareTask[]): CareTask[] {
     return tasks.filter(t => !t.plant?.archived_at)
@@ -126,7 +126,7 @@ export function useCareTasks() {
   async function fetchPendingTasksWithIntervals() {
     const { data, error } = await supabase
       .from('care_tasks')
-      .select('*, plant:plants(id, name, photo_path, health_status, archived_at, last_watered_at, watering_interval_days, fertilizing_interval_days, check_in_interval_days, site:sites(id, name))')
+      .select('*, plant:plants(id, name, species, photo_path, health_status, archived_at, last_watered_at, watering_interval_days, fertilizing_interval_days, check_in_interval_days, site:sites(id, name))')
       .eq('status', 'pending')
       .order('due_at')
     if (error) throw error

@@ -244,6 +244,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
               <PlantsPlantAvatar
                 size="sm"
                 :name="item.commonName ?? item.scientificName ?? '?'"
+                :species="item.scientificName"
                 :photo-src="item.thumbnail"
               />
               <span class="min-w-0">
