@@ -79,10 +79,6 @@ node --env-file=.env scripts/migrate-user-to-clerk.mjs --clerk-id user_xxx      
 node --env-file=.env scripts/migrate-user-to-clerk.mjs --clerk-id user_xxx --apply  # migrate
 ```
 
-### Demo plant data
-
-A few early migrations insert example plants and sites (e.g. Despacho, Oreja Polly) for the oldest user in `auth.users`. On a new project there are no users yet when you run `db push`, so they insert nothing and your instance starts empty.
-
 ## 2. Environment variables
 
 Copy [`.env.example`](../.env.example) to `.env` and fill in values from **Project Settings → API**.
