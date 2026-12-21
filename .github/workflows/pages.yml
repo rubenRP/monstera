@@ -58,8 +58,9 @@ jobs:
         env:
           # "/<repo>" on <user>.github.io, empty with a custom domain.
           NUXT_APP_BASE_URL: ${{ steps.pages.outputs.base_path }}/
-          # Optional repository variable; defaults to the upstream repository.
-          NUXT_PUBLIC_GITHUB_URL: ${{ vars.NUXT_PUBLIC_GITHUB_URL }}
+          # Optional repository variable; defaults to the repository running the workflow.
+          # Never pass it empty: Nuxt would take "" as the value instead of the config default.
+          NUXT_PUBLIC_GITHUB_URL: ${{ vars.NUXT_PUBLIC_GITHUB_URL || format('{0}/{1}', github.server_url, github.repository) }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
