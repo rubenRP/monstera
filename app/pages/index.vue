@@ -5,7 +5,7 @@
 definePageMeta({ layout: false })
 
 const user = useAuthUser()
-const { isLoaded } = useAuth()
+const { isLoaded } = useAuthSession()
 const nuxtApp = useNuxtApp()
 const showLanding = useRuntimeConfig().public.showLanding as boolean
 

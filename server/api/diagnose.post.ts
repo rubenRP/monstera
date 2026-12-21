@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
   const { plantId, symptoms, imageBase64, mimeType } = parsed.data
   const supabase = getServiceSupabase()
 
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
 
   const { data: plant, error: plantError } = await supabase
     .from('plants')

@@ -11,7 +11,7 @@ const bodySchema = z.object({ taskIds: z.array(z.string().uuid()).min(1).max(50)
  * if it has expired the request fails and the service worker opens the app instead.
  */
 export default defineEventHandler(async (event) => {
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
 
   const parsed = bodySchema.safeParse(await readBody(event))
   if (!parsed.success) {

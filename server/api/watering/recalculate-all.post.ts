@@ -7,7 +7,7 @@ import {
 } from '../../utils/care/runWateringRecalcBatch'
 
 export default defineEventHandler(async (event) => {
-  const user = requireAuthUser(event)
+  const user = await requireAuthUser(event)
 
   const supabase = getServiceSupabase()
 
