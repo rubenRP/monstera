@@ -17,45 +17,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 9
-
       - name: Install node
         uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node }}
+          cache: npm
 
       - name: Install dependencies
-        run: pnpm install
+        run: npm ci
 
       - name: Lint
-        run: pnpm run lint
+        run: npm run lint
 
       # Each auth provider is a layer picked at build time (auth/<provider>): check both.
       - name: Typecheck (Supabase Auth)
-        run: pnpm run typecheck
+        run: npm run typecheck
         env:
           AUTH_PROVIDER: supabase
 
       - name: Typecheck (Clerk)
-        run: pnpm run typecheck
+        run: npm run typecheck
         env:
           AUTH_PROVIDER: clerk
 
       - name: Unit and component tests
-        run: pnpm run test
+        run: npm run test
 
       - name: Build (Supabase Auth)
-        run: pnpm run build
+        run: npm run build
         env:
           AUTH_PROVIDER: supabase
           SUPABASE_URL: https://placeholder.supabase.co
           SUPABASE_KEY: placeholder-key
 
       - name: Build (Clerk)
-        run: pnpm run build
+        run: npm run build
         env:
           AUTH_PROVIDER: clerk
           SUPABASE_URL: https://placeholder.supabase.co
@@ -66,4 +62,4 @@ jobs:
           NUXT_CLERK_SECRET_KEY: sk_test_placeholder
 
       - name: Build static landing
-        run: pnpm run generate:landing
+        run: npm run generate:landing

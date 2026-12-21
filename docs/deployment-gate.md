@@ -25,10 +25,10 @@ Vercel does not run tests itself; it relies on GitHub required checks before mer
 ## Manual verification
 
 ```bash
-pnpm run lint
-pnpm run typecheck
-pnpm run test
-pnpm run build
+npm run lint
+npm run typecheck
+npm run test
+npm run build
 ```
 
 CI uses placeholder Supabase env vars for build (see workflow `env` block). Local development still needs a real `.env`.

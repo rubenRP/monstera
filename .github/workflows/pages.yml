@@ -36,25 +36,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 9
-
       - name: Install node
         uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
-        run: pnpm install
+        run: npm ci
 
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v6
 
       - name: Generate landing
-        run: pnpm run generate:landing
+        run: npm run generate:landing
         env:
           # "/<repo>" on <user>.github.io, empty with a custom domain.
           NUXT_APP_BASE_URL: ${{ steps.pages.outputs.base_path }}/
