@@ -1,0 +1,6 @@
+/* Main app styles, plus the shared components Tailwind would not scan from landing/. */
+@import "../../../../app/assets/css/main.css";
+
+@source "../../../../app/components/landing";
+@source "../../../../app/components/AppLogo.vue";
+@source "../../../../app/components/AppBackground.vue";

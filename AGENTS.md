@@ -32,6 +32,7 @@ shared/                 # Client/server shared code (#shared alias)
   utils/                # Pure logic: care, plants, species, cursor prompts
   constants/            # Labels and sort orders (Spanish user strings)
 supabase/migrations/    # Postgres schema (source of truth for the model)
+landing/                # Static landing for GitHub Pages (reuses app/components/landing)
 public/                 # Static assets, push service worker
 ```
 
@@ -154,6 +155,7 @@ See [`.env.example`](.env.example). Critical rules:
 ```bash
 npm run dev          # development
 npm run build        # production build
+npm run generate:landing  # static landing (GitHub Pages) in landing/.output/public
 npm run lint         # ESLint (@nuxt/eslint, no trailing comma)
 npm run typecheck    # vue-tsc via nuxt typecheck
 npm run test         # unit (shared/) + component tests (app/**/*.nuxt.test.ts)

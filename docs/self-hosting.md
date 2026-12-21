@@ -107,7 +107,22 @@ Plant care, calendar, photos, and sites work with Supabase alone.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `NUXT_PUBLIC_SHOW_LANDING` | `true` | Set to `false` to hide the public landing page: signed-out visitors at `/` are redirected to `/login` and the "back to landing" link is removed |
+| `NUXT_PUBLIC_SHOW_LANDING` | `true` | Set to `false` to hide the public landing page: signed-out visitors at `/` are redirected to `/login`, the "back to landing" link is removed, and the instance asks crawlers not to index it (`robots.txt` disallows everything and pages carry `noindex`) |
+
+A private instance usually sets `NUXT_PUBLIC_SHOW_LANDING=false` and lets the static landing on GitHub Pages (below) be the public face of the project.
+
+### Static landing on GitHub Pages
+
+[`landing/`](../landing) is a separate, static Nuxt app that renders the same landing page (components, styles, locales and assets are shared with the main app) without auth, database or server routes. Its sign-in button is hidden, so it never links to a running instance.
+
+```bash
+npm run dev:landing        # local preview
+npm run generate:landing   # static files in landing/.output/public
+```
+
+Spanish is served at `/` and English at `/en/`; visitors whose browser prefers English are redirected from `/` on their first visit.
+
+[`.github/workflows/pages.yml`](../.github/workflows/pages.yml) builds and deploys it on every push to `main` that touches the landing, and on demand from the Actions tab. To enable it, set **Settings → Pages → Source** to **GitHub Actions**. The base path is detected automatically: `/<repo>/` on `<user>.github.io`, or `/` with a custom domain. `NUXT_PUBLIC_GITHUB_URL` (optional, as a repository variable passed to the workflow) changes the repository the buttons link to.
 
 ### Optional — Web Push
 
