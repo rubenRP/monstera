@@ -67,6 +67,7 @@ export function createCareTask(
   const plant = overrides.plant ?? {
     id: 'plant-1',
     name: 'Monstera',
+    species: 'Monstera deliciosa',
     photo_path: null,
     health_status: 'healthy' as const,
     archived_at: null,

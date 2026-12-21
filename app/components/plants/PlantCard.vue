@@ -2,6 +2,7 @@
 import type { Plant } from '#shared/types/database'
 import { HEALTH_BADGE_CLASSES, HEALTH_ICONS } from '#shared/constants/plants'
 import { taskOverdueDays } from '#shared/utils/care/taskDue'
+import { plantGlyph } from '#shared/utils/plants/plantGlyph'
 
 const props = withDefaults(defineProps<{
   plant: Plant
@@ -32,10 +33,13 @@ const water = computed(() => {
 })
 
 const WATER_TONE_CLASSES = {
-  warning: 'bg-warning/15 text-warning',
-  primary: 'bg-primary/15 text-primary',
-  neutral: 'bg-elevated text-muted ring-1 ring-inset ring-default'
+  warning: 'text-warning font-semibold',
+  primary: 'text-primary font-semibold',
+  neutral: 'text-muted'
 } as const
+
+const glyph = computed(() => plantGlyph(props.plant.species, props.plant.name))
+const plateTint = computed(() => plantTintClasses(props.plant.name))
 
 /** Healthy plants get a quiet icon; anything else shows icon + label so colour is never the only cue. */
 const showHealthLabel = computed(() => !props.archived && props.plant.health_status !== 'healthy')
@@ -45,10 +49,13 @@ const showHealthLabel = computed(() => !props.archived && props.plant.health_sta
   <NuxtLink
     v-if="variant === 'grid'"
     :to="`/plants/${plant.id}`"
-    class="group flex h-full flex-col overflow-hidden rounded-2xl border border-default bg-elevated/50 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5"
+    class="group flex h-full flex-col gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     :class="archived ? 'opacity-70' : ''"
   >
-    <div class="relative aspect-square w-full overflow-hidden bg-primary/5">
+    <div
+      class="relative aspect-[5/4] w-full overflow-hidden rounded-2xl"
+      :class="photoSrc ? 'bg-elevated' : plateTint"
+    >
       <img
         v-if="photoSrc"
         :src="photoSrc"
@@ -60,22 +67,11 @@ const showHealthLabel = computed(() => !props.archived && props.plant.health_sta
         v-else
         class="flex size-full items-center justify-center"
       >
-        <PlantsPlantAvatar
-          :name="plant.name"
-          size="xl"
+        <PlantsPlantGlyph
+          :glyph="glyph"
+          class="size-16 transition-transform duration-500 group-hover:scale-105"
         />
       </div>
-      <span
-        v-if="water"
-        class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium backdrop-blur-md"
-        :class="WATER_TONE_CLASSES[water.tone]"
-      >
-        <UIcon
-          name="i-lucide-droplets"
-          class="size-3.5"
-        />
-        {{ water.label }}
-      </span>
       <span
         v-if="showHealthLabel"
         class="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium backdrop-blur-md"
@@ -89,7 +85,7 @@ const showHealthLabel = computed(() => !props.archived && props.plant.health_sta
       </span>
       <span
         v-if="toxicToPets"
-        class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-warning/20 px-2 py-1 text-xs font-medium text-warning backdrop-blur-md"
+        class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-default/85 px-2 py-1 text-xs font-medium text-warning backdrop-blur-md"
         :title="t('plants.toxicToPets')"
       >
         <UIcon
@@ -99,25 +95,41 @@ const showHealthLabel = computed(() => !props.archived && props.plant.health_sta
         <span class="sr-only">{{ t('plants.toxicToPets') }}</span>
       </span>
     </div>
-    <div class="min-w-0 p-3">
-      <p class="truncate font-semibold text-highlighted">
+    <div class="min-w-0 px-0.5">
+      <p class="truncate font-serif text-[1.0625rem] leading-snug text-highlighted">
         {{ plant.name }}
       </p>
       <p
         v-if="plant.species"
-        class="truncate text-xs italic text-muted"
+        class="truncate font-serif text-sm italic text-muted"
       >
         {{ plant.species }}
       </p>
       <p
-        v-if="plant.site?.name"
-        class="mt-1 flex items-center gap-1 text-xs text-muted"
+        v-if="water || plant.site?.name"
+        class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted"
       >
-        <UIcon
-          name="i-lucide-map-pin"
-          class="size-3 shrink-0"
-        />
-        <span class="truncate">{{ plant.site.name }}</span>
+        <span
+          v-if="water"
+          class="inline-flex items-center gap-1"
+          :class="WATER_TONE_CLASSES[water.tone]"
+        >
+          <UIcon
+            name="i-lucide-droplets"
+            class="size-3.5"
+          />
+          {{ water.label }}
+        </span>
+        <span
+          v-if="plant.site?.name"
+          class="inline-flex min-w-0 items-center gap-1"
+        >
+          <UIcon
+            name="i-lucide-map-pin"
+            class="size-3 shrink-0"
+          />
+          <span class="truncate">{{ plant.site.name }}</span>
+        </span>
       </p>
       <span
         v-if="archived && plant.archive_reason"
@@ -135,16 +147,17 @@ const showHealthLabel = computed(() => !props.archived && props.plant.health_sta
   <NuxtLink
     v-else
     :to="`/plants/${plant.id}`"
-    class="flex items-center gap-3 rounded-2xl border border-default bg-elevated/50 p-2.5 pr-3 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:bg-elevated hover:shadow-lg hover:shadow-primary/5"
+    class="flex items-center gap-3 border-b border-default py-2.5 pr-1 transition-colors hover:bg-elevated/50 focus-visible:outline-2 focus-visible:outline-primary"
     :class="archived ? 'opacity-70' : ''"
   >
     <PlantsPlantAvatar
       :name="plant.name"
+      :species="plant.species"
       :photo-src="photoSrc"
     />
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
-        <p class="truncate font-semibold text-highlighted">
+        <p class="truncate font-serif text-[1.0625rem] leading-snug text-highlighted">
           {{ plant.name }}
         </p>
         <span
@@ -156,14 +169,14 @@ const showHealthLabel = computed(() => !props.archived && props.plant.health_sta
       </div>
       <p
         v-if="plant.species"
-        class="truncate text-sm italic text-muted"
+        class="truncate font-serif text-sm italic text-muted"
       >
         {{ plant.species }}
       </p>
-      <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+      <div class="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
         <span
           v-if="water"
-          class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium"
+          class="inline-flex items-center gap-1"
           :class="WATER_TONE_CLASSES[water.tone]"
         >
           <UIcon
@@ -189,7 +202,7 @@ const showHealthLabel = computed(() => !props.archived && props.plant.health_sta
         >{{ healthLabel(plant.health_status) }}</span>
         <span
           v-if="toxicToPets"
-          class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 font-medium text-warning"
+          class="inline-flex items-center gap-1 font-medium text-warning"
         >
           <UIcon
             name="i-lucide-paw-print"

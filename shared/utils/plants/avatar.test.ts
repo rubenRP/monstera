@@ -1,22 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PLANT_AVATAR_TINT_COUNT, plantAvatarTint, plantInitials } from './avatar'
-
-describe('plantInitials', () => {
-  it('uses first and last meaningful word', () => {
-    expect(plantInitials('Ave del paraíso')).toBe('AP')
-    expect(plantInitials('Trebol afortunado')).toBe('TA')
-  })
-
-  it('uses two letters for single words', () => {
-    expect(plantInitials('Costilla')).toBe('CO')
-    expect(plantInitials('  pothos ')).toBe('PO')
-  })
-
-  it('never returns an empty string', () => {
-    expect(plantInitials('')).toBe('?')
-    expect(plantInitials('de')).toBe('DE')
-  })
-})
+import { PLANT_AVATAR_TINT_COUNT, plantAvatarTint } from './avatar'
 
 describe('plantAvatarTint', () => {
   it('is stable and within range', () => {

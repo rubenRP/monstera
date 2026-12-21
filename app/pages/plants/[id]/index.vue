@@ -377,13 +377,13 @@ async function onUnarchive() {
 
     <div
       v-if="!isArchived"
-      class="grid grid-cols-4 gap-2"
+      class="grid grid-cols-4 gap-1 border-y border-default py-1"
     >
       <button
         v-for="action in quickActions"
         :key="action.key"
         type="button"
-        class="flex flex-col items-center gap-1.5 rounded-2xl border border-default bg-elevated/50 px-1 py-3 text-xs font-medium transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-xs font-medium transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-primary"
         :disabled="!action.task || actingTaskId === action.task.id"
         @click="action.task && onCompleteTask(action.task)"
       >
@@ -403,7 +403,7 @@ async function onUnarchive() {
       </button>
       <NuxtLink
         :to="`/plants/${id}/diagnose`"
-        class="flex flex-col items-center gap-1.5 rounded-2xl border border-default bg-elevated/50 px-1 py-3 text-xs font-medium transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-xs font-medium transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
       >
         <span class="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
           <UIcon
@@ -428,6 +428,7 @@ async function onUnarchive() {
     <UTabs
       v-model="activeTab"
       :items="tabItems"
+      variant="link"
       class="w-full"
     >
       <template #mi-planta>

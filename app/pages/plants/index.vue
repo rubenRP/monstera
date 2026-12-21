@@ -102,7 +102,7 @@ onMounted(() => {
   <div class="space-y-4">
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold">
+        <h1 class="page-title">
           {{ t('plants.title') }}
         </h1>
         <p class="text-sm text-muted">
@@ -122,6 +122,7 @@ onMounted(() => {
     <UTabs
       v-model="listTab"
       :items="tabItems"
+      variant="link"
       class="w-full"
     />
 
@@ -189,12 +190,12 @@ onMounted(() => {
 
     <div
       v-if="loading"
-      :class="viewMode === 'grid' ? 'grid grid-cols-2 gap-3 md:grid-cols-3' : 'space-y-2'"
+      :class="viewMode === 'grid' ? 'grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3' : 'space-y-3'"
     >
       <USkeleton
         v-for="i in 6"
         :key="i"
-        :class="viewMode === 'grid' ? 'aspect-[4/5] rounded-2xl' : 'h-[74px] rounded-2xl'"
+        :class="viewMode === 'grid' ? 'aspect-[4/5] rounded-2xl' : 'h-14 rounded-xl'"
       />
     </div>
 
@@ -242,16 +243,16 @@ onMounted(() => {
       >
         <h2
           v-if="groupBySite"
-          class="mb-2 flex items-center gap-1.5 text-sm font-semibold text-highlighted"
+          class="eyebrow mb-3 flex items-center gap-1.5 border-b-[1.5px] border-inverted/80 pb-1.5 text-highlighted"
         >
           <UIcon
             name="i-lucide-map-pin"
-            class="size-4 text-primary"
+            class="size-3.5 text-primary"
           />
           {{ group.siteName ?? t('plants.noSiteGroup') }}
-          <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums">{{ group.plants.length }}</span>
+          <span class="text-primary tabular-nums">{{ group.plants.length }}</span>
         </h2>
-        <ul :class="viewMode === 'grid' ? 'grid grid-cols-2 gap-3 md:grid-cols-3' : 'space-y-2'">
+        <ul :class="viewMode === 'grid' ? 'grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3' : ''">
           <li
             v-for="plant in group.plants"
             :key="plant.id"

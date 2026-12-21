@@ -1,30 +1,29 @@
 <script setup lang="ts">
-import { plantAvatarTint, plantInitials } from '#shared/utils/plants/avatar'
+import { plantGlyph } from '#shared/utils/plants/plantGlyph'
 
 const props = withDefaults(defineProps<{
   name: string
+  species?: string | null
   photoSrc?: string | null
   size?: 'sm' | 'md' | 'lg' | 'xl'
 }>(), {
+  species: null,
   photoSrc: null,
   size: 'md'
 })
 
-/** Static classes so Tailwind keeps them; index = plantAvatarTint(name). */
-const PLANT_AVATAR_TINTS = [
-  'bg-green-600/15 text-green-700 dark:text-green-300 ring-green-600/20',
-  'bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 ring-emerald-600/20',
-  'bg-teal-600/15 text-teal-700 dark:text-teal-300 ring-teal-600/20',
-  'bg-lime-600/15 text-lime-700 dark:text-lime-300 ring-lime-600/20',
-  'bg-amber-600/15 text-amber-700 dark:text-amber-300 ring-amber-600/20',
-  'bg-cyan-600/15 text-cyan-700 dark:text-cyan-300 ring-cyan-600/20'
-]
-
 const SIZE_CLASSES = {
-  sm: 'size-9 rounded-lg text-xs',
-  md: 'size-12 rounded-xl text-sm',
-  lg: 'size-16 rounded-2xl text-lg',
-  xl: 'size-24 rounded-3xl text-2xl'
+  sm: 'size-9 rounded-lg',
+  md: 'size-11 rounded-xl',
+  lg: 'size-16 rounded-2xl',
+  xl: 'size-24 rounded-3xl'
+} as const
+
+const GLYPH_SIZE_CLASSES = {
+  sm: 'size-5',
+  md: 'size-7',
+  lg: 'size-10',
+  xl: 'size-14'
 } as const
 
 const failed = ref(false)
@@ -32,8 +31,8 @@ watch(() => props.photoSrc, () => {
   failed.value = false
 })
 
-const initials = computed(() => plantInitials(props.name))
-const tint = computed(() => PLANT_AVATAR_TINTS[plantAvatarTint(props.name)])
+const glyph = computed(() => plantGlyph(props.species, props.name))
+const tint = computed(() => plantTintClasses(props.name))
 </script>
 
 <template>
@@ -49,9 +48,12 @@ const tint = computed(() => PLANT_AVATAR_TINTS[plantAvatarTint(props.name)])
   <span
     v-else
     aria-hidden="true"
-    class="flex items-center justify-center shrink-0 font-semibold tracking-wide ring-1 ring-inset select-none"
+    class="flex items-center justify-center shrink-0 select-none"
     :class="[SIZE_CLASSES[size], tint]"
   >
-    {{ initials }}
+    <PlantsPlantGlyph
+      :glyph="glyph"
+      :class="GLYPH_SIZE_CLASSES[size]"
+    />
   </span>
 </template>

@@ -40,7 +40,7 @@ async function onSubmit(data: PlantFormInput, photo?: File) {
 
 <template>
   <div class="space-y-4">
-    <h1 class="text-2xl font-bold">
+    <h1 class="page-title">
       {{ t('plants.newTitle') }}
     </h1>
     <PlantsPlantForm

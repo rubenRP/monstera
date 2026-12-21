@@ -12,268 +12,111 @@ const props = withDefaults(defineProps<{
 
 const { t } = useI18n()
 
-const HEALTH_ORDER: HealthStatus[] = ['critical', 'sick', 'fair', 'healthy']
+/** Shown after the total, most serious first; healthy plants are implied. */
+const ATTENTION_ORDER: HealthStatus[] = ['critical', 'sick', 'fair']
+const MAX_ATTENTION_LINKS = 5
 
-const HEALTH_BAR_COLOR: Record<HealthStatus, string> = {
-  critical: '#dc2626',
-  sick: '#f97316',
-  fair: '#f59e0b',
-  healthy: '#38704a'
-}
-
-const HEALTH_DOT_COLOR: Record<HealthStatus, string> = HEALTH_BAR_COLOR
-
-function attentionBadgeColor(status: HealthStatus): 'error' | 'warning' | 'neutral' {
-  if (status === 'critical') return 'error'
-  if (status === 'sick') return 'warning'
-  return 'neutral'
-}
-
-const totalPlants = computed(() => props.plants.length)
-
-const healthCounts = computed(() => {
-  const c: Record<HealthStatus, number> = {
-    healthy: 0,
-    fair: 0,
-    sick: 0,
-    critical: 0
-  }
-  for (const p of props.plants) {
-    c[p.health_status]++
-  }
-  return c
+const greeting = computed(() => {
+  const hour = new Date().getHours()
+  if (hour >= 5 && hour < 13) return t('home.greetingMorning')
+  if (hour >= 13 && hour < 21) return t('home.greetingAfternoon')
+  return t('home.greetingEvening')
 })
-
-const barSegments = computed(() => {
-  if (!totalPlants.value) return []
-  return HEALTH_ORDER
-    .filter(status => healthCounts.value[status] > 0)
-    .map(status => ({
-      status,
-      count: healthCounts.value[status],
-      percent: (healthCounts.value[status] / totalPlants.value) * 100
-    }))
-})
-
-function healthChipLabel(status: HealthStatus, count: number): string {
-  if (status === 'healthy') return t('home.healthHealthy', { count })
-  if (status === 'fair') return count === 1 ? t('home.healthFairOne') : t('home.healthFairMany', { count })
-  if (status === 'sick') return count === 1 ? t('home.healthSickOne') : t('home.healthSickMany', { count })
-  return count === 1 ? t('home.healthCriticalOne') : t('home.healthCriticalMany', { count })
-}
-
-const healthChips = computed(() =>
-  barSegments.value.map(segment => ({
-    status: segment.status,
-    label: healthChipLabel(segment.status, segment.count)
-  }))
-)
 
 const attentionPlants = computed(() =>
   props.plants.filter(p => p.health_status === 'critical' || p.health_status === 'sick')
 )
 
-const attentionCount = computed(() => attentionPlants.value.length)
-
-const stats = computed(() => [
-  {
-    key: 'today',
-    icon: 'i-lucide-calendar-check',
-    value: props.todayTaskCount,
-    label: t('home.statTodayLabel'),
-    active: props.todayTaskCount > 0,
-    classes: 'text-primary'
-  },
-  {
-    key: 'overdue',
-    icon: 'i-lucide-alarm-clock',
-    value: props.overdueTaskCount,
-    label: t('home.statOverdueLabel'),
-    active: props.overdueTaskCount > 0,
-    classes: 'text-warning'
-  },
-  {
-    key: 'attention',
-    icon: 'i-lucide-heart-pulse',
-    value: attentionCount.value,
-    label: t('home.statAttentionLabel'),
-    active: attentionCount.value > 0,
-    classes: 'text-error'
+/** i18n key of the sentence and the emphasised counts it takes. */
+const sentence = computed(() => {
+  const overdue = props.overdueTaskCount
+  const today = props.todayTaskCount
+  const emphasis = {
+    overdue: t('home.countOverdue', { count: overdue }, overdue),
+    today: t('home.countTasks', { count: today }, today)
   }
-])
-
-const headline = computed(() => {
-  if (props.overdueTaskCount > 0) {
+  if (overdue > 0 && today > 0) return { key: 'home.sentenceOverdueAndToday', emphasis }
+  if (overdue > 0) return { key: 'home.sentenceOverdue', emphasis }
+  if (today > 0) return { key: 'home.sentenceToday', emphasis }
+  const sick = attentionPlants.value.length
+  if (sick > 0) {
     return {
-      icon: 'i-lucide-alarm-clock',
-      tone: 'text-warning',
-      bg: 'bg-warning/10',
-      text: props.overdueTaskCount === 1
-        ? t('home.headlineOverdueOne')
-        : t('home.headlineOverdueMany', { count: props.overdueTaskCount })
+      key: sick === 1 ? 'home.sentenceAttentionOne' : 'home.sentenceAttentionMany',
+      emphasis: { plants: t('home.countPlants', { count: sick }, sick) }
     }
   }
-  if (props.todayTaskCount > 0) {
-    return {
-      icon: 'i-lucide-calendar-check',
-      tone: 'text-primary',
-      bg: 'bg-primary/10',
-      text: props.todayTaskCount === 1
-        ? t('home.headlineTodayOne')
-        : t('home.headlineTodayMany', { count: props.todayTaskCount })
-    }
-  }
-  if (attentionCount.value > 0) {
-    return {
-      icon: 'i-lucide-heart-pulse',
-      tone: 'text-error',
-      bg: 'bg-error/10',
-      text: attentionCount.value === 1
-        ? t('home.headlineAttentionOne')
-        : t('home.headlineAttentionMany', { count: attentionCount.value })
-    }
-  }
-  return {
-    icon: 'i-lucide-circle-check',
-    tone: 'text-success',
-    bg: 'bg-success/10',
-    text: t('home.headlineAllGood')
-  }
+  return { key: 'home.sentenceAllGood', emphasis: {} }
 })
 
-const totalLabel = computed(() =>
-  totalPlants.value === 1
-    ? t('home.plantTotalOne')
-    : t('home.plantTotal', { count: totalPlants.value })
-)
+function healthLabel(status: HealthStatus, count: number): string {
+  if (status === 'fair') return count === 1 ? t('home.healthFairOne') : t('home.healthFairMany', { count })
+  if (status === 'sick') return count === 1 ? t('home.healthSickOne') : t('home.healthSickMany', { count })
+  return count === 1 ? t('home.healthCriticalOne') : t('home.healthCriticalMany', { count })
+}
+
+const meta = computed(() => {
+  const total = props.plants.length
+  const parts = [total === 1 ? t('home.plantTotalOne') : t('home.plantTotal', { count: total })]
+  for (const status of ATTENTION_ORDER) {
+    const count = props.plants.filter(p => p.health_status === status).length
+    if (count > 0) parts.push(healthLabel(status, count))
+  }
+  if (parts.length === 1) parts.push(t('home.allHealthyShort'))
+  return parts.join(' · ')
+})
 </script>
 
 <template>
-  <UCard
-    v-if="totalPlants > 0"
-    :ui="{ body: 'p-4 sm:p-4' }"
+  <div
+    v-if="plants.length"
+    class="space-y-2.5"
   >
-    <div class="space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div
-            class="size-8 rounded-xl flex items-center justify-center shrink-0 ring-1 ring-inset ring-current/10"
-            :class="[headline.bg, headline.tone]"
-          >
-            <UIcon
-              :name="headline.icon"
-              class="size-4"
-              :class="headline.tone"
-            />
-          </div>
-          <div class="min-w-0">
-            <p class="font-semibold leading-tight truncate">
-              {{ headline.text }}
-            </p>
-            <p class="text-xs text-muted">
-              {{ totalLabel }}
-            </p>
-          </div>
-        </div>
-        <NuxtLink
-          to="/plants"
-          class="text-xs font-medium text-primary hover:underline shrink-0"
-        >
-          {{ t('home.viewAllPlants') }}
-        </NuxtLink>
-      </div>
-
-      <div class="grid grid-cols-3">
-        <div
-          v-for="(stat, index) in stats"
-          :key="stat.key"
-          class="flex flex-col items-center gap-0.5 px-1"
-          :class="[
-            index > 0 ? 'border-l border-default' : '',
-            stat.active ? '' : 'opacity-45'
-          ]"
-        >
-          <p class="flex items-center gap-1.5 text-lg font-semibold leading-none tabular-nums">
-            <UIcon
-              :name="stat.icon"
-              class="size-4"
-              :class="stat.active ? stat.classes : 'text-muted'"
-            />
-            {{ stat.value }}
-          </p>
-          <p class="text-xs text-muted truncate max-w-full">
-            {{ stat.label }}
-          </p>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <div
-          v-if="barSegments.length > 1"
-          class="flex h-2 rounded-full overflow-hidden bg-accented"
-          role="img"
-          :aria-label="t('home.healthDistributionAria')"
-        >
-          <div
-            v-for="segment in barSegments"
-            :key="segment.status"
-            class="h-full shrink-0"
-            :style="{
-              width: `${segment.percent}%`,
-              backgroundColor: HEALTH_BAR_COLOR[segment.status]
-            }"
-          />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span
-            v-for="chip in healthChips"
-            :key="chip.status"
-            class="flex items-center gap-1.5 text-xs text-muted"
-          >
-            <span
-              class="w-2 h-2 rounded-full shrink-0"
-              :style="{ backgroundColor: HEALTH_DOT_COLOR[chip.status] }"
-            />
-            {{ chip.label }}
-          </span>
-        </div>
-      </div>
-
-      <div
-        v-if="attentionCount > 0"
-        class="pt-2 border-t border-default"
+    <h1 class="font-serif text-[1.85rem] leading-[1.1] font-normal tracking-tight text-highlighted text-balance">
+      {{ greeting }}.
+      <i18n-t
+        :keypath="sentence.key"
+        tag="span"
+        scope="global"
       >
-        <p class="text-xs font-medium text-muted mb-1.5 flex items-center gap-1.5">
-          <UIcon
-            name="i-lucide-bell"
-            class="w-3.5 h-3.5"
-          />
-          {{ t('home.needsAttention') }}
-        </p>
-        <div class="flex flex-wrap gap-1.5">
-          <NuxtLink
-            v-for="plant in attentionPlants.slice(0, 5)"
-            :key="plant.id"
-            :to="`/plants/${plant.id}`"
-          >
-            <UBadge
-              :color="attentionBadgeColor(plant.health_status)"
-              variant="subtle"
-              class="cursor-pointer"
-            >
-              {{ plant.name }}
-            </UBadge>
-          </NuxtLink>
-          <UBadge
-            v-if="attentionPlants.length > 5"
-            color="neutral"
-            variant="subtle"
-          >
-            {{ t('home.morePlants', { count: attentionPlants.length - 5 }) }}
-          </UBadge>
-        </div>
-      </div>
-    </div>
-  </UCard>
+        <template
+          v-for="(text, slot) in sentence.emphasis"
+          :key="slot"
+          #[slot]
+        >
+          <em class="italic text-primary">{{ text }}</em>
+        </template>
+      </i18n-t>
+    </h1>
+    <p class="text-sm text-muted">
+      {{ meta }}
+      <NuxtLink
+        to="/plants"
+        class="ml-1 font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {{ t('home.viewAllPlants') }}
+      </NuxtLink>
+    </p>
+    <p
+      v-if="attentionPlants.length"
+      class="text-sm text-muted"
+    >
+      <UIcon
+        name="i-lucide-heart-pulse"
+        class="mr-1 inline-block size-4 align-text-bottom text-error"
+      />
+      {{ t('home.needsAttention') }}:
+      <template
+        v-for="(plant, i) in attentionPlants.slice(0, MAX_ATTENTION_LINKS)"
+        :key="plant.id"
+      >
+        <NuxtLink
+          :to="`/plants/${plant.id}`"
+          class="font-medium text-default underline decoration-default underline-offset-4 hover:text-primary"
+        >{{ plant.name }}</NuxtLink><span v-if="i < Math.min(attentionPlants.length, MAX_ATTENTION_LINKS) - 1">, </span>
+      </template>
+      <span v-if="attentionPlants.length > MAX_ATTENTION_LINKS">
+        {{ t('home.morePlants', { count: attentionPlants.length - MAX_ATTENTION_LINKS }) }}
+      </span>
+    </p>
+  </div>
 </template>

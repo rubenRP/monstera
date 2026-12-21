@@ -254,7 +254,7 @@ onMounted(load)
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between gap-2">
-      <h1 class="text-2xl font-bold">
+      <h1 class="page-title">
         {{ t('care.calendarTitle') }}
       </h1>
       <UButton
@@ -424,6 +424,7 @@ onMounted(load)
             <PlantsPlantAvatar
               size="sm"
               :name="entry.plant?.name ?? '?'"
+              :species="entry.plant?.species"
               :photo-src="photoFor(entry.plant?.photo_path)"
               :class="entry.status === 'pending' ? '' : 'opacity-70'"
             />
