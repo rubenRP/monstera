@@ -12,6 +12,7 @@ High-level overview for operators and contributors. For implementation patterns,
 | Auth | Supabase Auth (default) or Clerk, email code | Per-user sessions; provider picked at build time (`auth/<provider>` layer) |
 | Storage | Supabase `plant-photos` bucket | Private plant photos (RLS by user folder) |
 | Weather | Open-Meteo | Recommendations and exterior watering cron |
+| Analytics | Umami (optional) | Static landing on GitHub Pages only; the app has none |
 | AI | Cursor API (`@cursor/sdk`) | Diagnosis and recommendations (optional) |
 | Species | Perenual API + `species_profiles` cache | Species tab (optional) |
 
