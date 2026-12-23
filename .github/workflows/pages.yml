@@ -57,6 +57,9 @@ jobs:
           # Optional repository variable; defaults to the repository running the workflow.
           # Never pass it empty: Nuxt would take "" as the value instead of the config default.
           NUXT_PUBLIC_GITHUB_URL: ${{ vars.NUXT_PUBLIC_GITHUB_URL || format('{0}/{1}', github.server_url, github.repository) }}
+          # Optional repository variables; without a website id the landing has no analytics.
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          UMAMI_SCRIPT_URL: ${{ vars.UMAMI_SCRIPT_URL }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

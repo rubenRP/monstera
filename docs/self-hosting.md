@@ -141,6 +141,13 @@ Spanish is served at `/` and English at `/en/`; visitors whose browser prefers E
 
 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) builds and deploys it on every push to `main` that touches the landing, and on demand from the Actions tab. To enable it, set **Settings → Pages → Source** to **GitHub Actions**. The base path is detected automatically: `/<repo>/` on `<user>.github.io`, or `/` with a custom domain. The GitHub buttons link to the repository the workflow runs in, so a fork links to itself; set the repository variable `NUXT_PUBLIC_GITHUB_URL` to point them elsewhere.
 
+To count visits with [Umami](https://umami.is/), set these repository variables (**Settings → Secrets and variables → Actions → Variables**) and run the workflow again; they are read at build time. They only affect the static landing: the app itself has no analytics.
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `UMAMI_WEBSITE_ID` | — | Website id from the Umami tracking code. Without it, no analytics script is added |
+| `UMAMI_SCRIPT_URL` | `https://cloud.umami.is/script.js` | Tracker script URL; set it when you host Umami yourself |
+
 ### Optional — Web Push
 
 ```bash

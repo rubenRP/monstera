@@ -5,6 +5,11 @@ import { fileURLToPath } from 'node:url'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 
+// Umami analytics, baked into the generated HTML only when a website id is given, so forks and
+// local builds never report visits to someone else's dashboard.
+const umamiWebsiteId = process.env.UMAMI_WEBSITE_ID
+const umamiScriptUrl = process.env.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js'
+
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxtjs/i18n'],
 
@@ -17,6 +22,14 @@ export default defineNuxtConfig({
         pathPrefix: false
       }
     ]
+  },
+
+  app: {
+    head: {
+      script: umamiWebsiteId
+        ? [{ 'src': umamiScriptUrl, 'defer': true, 'data-website-id': umamiWebsiteId }]
+        : []
+    }
   },
 
   css: ['~/assets/css/main.css'],
